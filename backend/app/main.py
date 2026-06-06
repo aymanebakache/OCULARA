@@ -11,6 +11,8 @@ from app.routers.appointments import router as agenda_router
 from app.routers.gestion_rdv import router as gestion_rdv_router
 from app.routers.queue import router as queue_router
 from app.routers.examen_router import router as examen_router
+from app.routers.conflicts import router as conflicts_router
+from app.routers.sync import router as sync_router
 
 
 # =====================================================
@@ -61,6 +63,8 @@ app.include_router(secretary.router)
 app.include_router(queue_router)
 
 app.include_router(examen_router)
+app.include_router(conflicts_router)
+app.include_router(sync_router)
 
 
 # =====================================================

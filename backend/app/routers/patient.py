@@ -6,6 +6,7 @@ from typing import Optional
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.models import RendezVous, Creneau, User, CabinetMedical
 from app.schemas.patient import (
     PatientCreate,
     PatientUpdate,
@@ -75,6 +76,53 @@ def get_my_patients(
     return get_patients_by_cabinet(db, current_user.cabinet_id, search or "")
 
 
+@router.get("/rdv", summary="Tous les RDV d'un patient (par téléphone)")
+def get_patient_appointments(
+    telephone: str = Query(..., description="Numéro de téléphone du patient"),
+    db: Session = Depends(get_db),
+):
+    """
+    Retourne tous les rendez-vous d'un patient identifié par son numéro de téléphone,
+    tous cabinets confondus. Aucune authentification requise.
+    """
+    telephone_clean = telephone.replace(" ", "").replace("-", "").strip()
+
+    resultats = (
+        db.query(RendezVous, Creneau, User, CabinetMedical)
+        .join(Creneau, RendezVous.creneau_id == Creneau.id)
+        .join(User, RendezVous.ophtalmologue_id == User.id)
+        .join(CabinetMedical, User.cabinet_id == CabinetMedical.id)
+        .filter(RendezVous.telephone.ilike(f"%{telephone_clean[-9:]}%"))
+        .order_by(Creneau.date.desc(), Creneau.heure_debut.desc())
+        .all()
+    )
+
+    rdvs = []
+    for rdv, creneau, medecin, cabinet in resultats:
+        rdvs.append({
+            "rdv_id": rdv.id,
+            "statut": rdv.statut,
+            "source": rdv.source,
+            "motif": rdv.motif,
+            "cancel_token": rdv.cancel_token,
+            "token_modification": rdv.token_modification,
+            "created_at": rdv.created_at.isoformat() if rdv.created_at else None,
+            "cabinet": {"id": cabinet.id, "nom": cabinet.nom, "adresse": cabinet.adresse},
+            "medecin": {
+                "id": medecin.id,
+                "nom": f"Dr {medecin.prenom} {medecin.nom}",
+                "specialite": medecin.specialite,
+            },
+            "creneau": {
+                "date": str(creneau.date),
+                "heure_debut": str(creneau.heure_debut)[:5],
+                "heure_fin": str(creneau.heure_fin)[:5],
+            },
+        })
+
+    return {"telephone": telephone, "total": len(rdvs), "rendez_vous": rdvs}
+
+
 @router.get("/{patient_id}", response_model=PatientDetailResponse)
 def get_patient_route(
     patient_id: str,
@@ -114,3 +162,4 @@ def delete_patient_route(
     ok = delete_patient(db, patient_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Patient introuvable")
+

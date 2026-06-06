@@ -1,13 +1,15 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Phone, Mail, ArrowRight, Loader } from 'lucide-react';
 import { appointmentsAPI, getApiError } from '../services/api';
+import ConflictWarning from './ConflictWarning';
 
 export default function BookingForm({ slot, doctorId, doctor, date }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({ nom: '', telephone: '', email: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [hasConflict, setHasConflict] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -104,19 +106,29 @@ export default function BookingForm({ slot, doctorId, doctor, date }) {
         ))}
       </div>
 
+      {form.telephone && form.telephone.length >= 8 && slot?.heure_debut && (
+        <ConflictWarning
+          telephone={form.telephone}
+          date={date}
+          heure={slot.heure_debut.slice(0, 5)}
+          onConflict={() => setHasConflict(true)}
+          onNoConflict={() => setHasConflict(false)}
+        />
+      )}
+
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || hasConflict}
         style={{
           width: '100%', display: 'flex', alignItems: 'center',
           justifyContent: 'center', gap: '0.625rem',
           padding: '0.9rem 1.5rem',
-          background: loading ? '#668CA9' : 'linear-gradient(135deg, #092C56, #225688)',
+          background: (loading || hasConflict) ? '#668CA9' : 'linear-gradient(135deg, #092C56, #225688)',
           color: 'white', borderRadius: 14,
           fontWeight: 600, fontSize: '0.9375rem',
-          border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
+          border: 'none', cursor: (loading || hasConflict) ? 'not-allowed' : 'pointer',
           transition: 'all 0.2s ease',
-          boxShadow: loading ? 'none' : '0 4px 16px rgba(34,86,136,0.3)',
+          boxShadow: (loading || hasConflict) ? 'none' : '0 4px 16px rgba(34,86,136,0.3)',
           fontFamily: "'Inter', sans-serif",
         }}
       >

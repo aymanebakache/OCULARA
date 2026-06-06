@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Eye, Shield, Clock, Star, ChevronRight, CheckCircle } from 'lucide-react';
 
 const features = [
@@ -123,6 +123,26 @@ export default function HomePage() {
                 onMouseLeave={e => { e.target.style.background = '#A9CBE0'; e.target.style.transform = 'none'; }}
               >
                 Prendre rendez-vous
+                <ChevronRight size={18} />
+              </Link>
+              <Link
+                to="/mes-rendez-vous"
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+                  padding: '1rem 2rem',
+                  background: 'transparent',
+                  color: '#A9CBE0',
+                  borderRadius: 16,
+                  fontWeight: 700,
+                  fontSize: '1rem',
+                  textDecoration: 'none',
+                  border: '2px solid rgba(169,203,224,0.3)',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={e => { e.target.style.background = 'rgba(169,203,224,0.1)'; e.target.style.transform = 'translateY(-2px)'; }}
+                onMouseLeave={e => { e.target.style.background = 'transparent'; e.target.style.transform = 'none'; }}
+              >
+                Mes rendez-vous
                 <ChevronRight size={18} />
               </Link>
             </div>

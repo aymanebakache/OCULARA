@@ -87,4 +87,13 @@ export const appointmentsAPI = {
   },
 };
 
+export const patientsAPI = {
+  getMyRdv: async (telephone) => {
+    const { data } = await api.get('/patients/rdv', {
+      params: { telephone },
+    });
+    return data;
+  },
+};
+
 export default api;

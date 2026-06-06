@@ -42,7 +42,7 @@ def serialize_rdv(rdv: RendezVous, creneau: Creneau, medecin: User) -> Secretary
         id=rdv.id,
         creneau_id=rdv.creneau_id,
         ophtalmologue_id=rdv.ophtalmologue_id,
-        cabinet_id=rdv.cabinet_id,
+        cabinet_id=medecin.cabinet_id,  # cabinet via le médecin associé
         nom_patient=rdv.nom_patient,
         prenom_patient=rdv.prenom_patient,
         telephone=rdv.telephone,
@@ -50,7 +50,7 @@ def serialize_rdv(rdv: RendezVous, creneau: Creneau, medecin: User) -> Secretary
         statut=rdv.statut,
         source=rdv.source,
         motif=rdv.motif,
-        notes_secretaire=rdv.notes_secretaire,
+        notes_secretaire=getattr(rdv, 'notes_secretaire', None),
         token_expires_at=rdv.token_expires_at,
         created_at=rdv.created_at,
         date=creneau.date,

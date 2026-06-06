@@ -10,6 +10,7 @@ import ConfirmationPage from './pages/ConfirmationPage';
 import AppointmentPage from './pages/AppointmentPage';
 import ModifyAppointmentPage from './pages/ModifyAppointmentPage';
 import CancelAppointmentPage from './pages/CancelAppointmentPage';
+import MesRendezVous from './pages/MesRendezVous';
 
 function Navbar() {
   const location = useLocation();
@@ -47,7 +48,20 @@ function Navbar() {
           </div>
         </Link>
 
-
+        <Link
+          to="/mes-rendez-vous"
+          style={{
+            color: '#A9CBE0',
+            textDecoration: 'none',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+            transition: 'color 0.2s',
+          }}
+          onMouseEnter={e => e.target.style.color = 'white'}
+          onMouseLeave={e => e.target.style.color = '#A9CBE0'}
+        >
+          Mes rendez-vous
+        </Link>
       </div>
     </header>
   );
@@ -71,6 +85,7 @@ export default function App() {
           <Route path="/rendez-vous/:token" element={<AppointmentPage />} />
           <Route path="/rendez-vous/:token/modifier" element={<ModifyAppointmentPage />} />
           <Route path="/rendez-vous/:token/annuler" element={<CancelAppointmentPage />} />
+          <Route path="/mes-rendez-vous" element={<MesRendezVous />} />
         </Routes>
       </main>
     </div>

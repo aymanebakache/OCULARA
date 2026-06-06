@@ -216,13 +216,22 @@ def send_confirmation_email(
     msg.attach(MIMEText(corps_texte, "plain", "utf-8"))
     msg.attach(MIMEText(corps_html, "html", "utf-8"))
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-        server.ehlo()
-        server.starttls()
-        server.login(SMTP_USER, SMTP_PASSWORD)
-        server.sendmail(SMTP_USER, to_email, msg.as_string())
-
-    print(f"[EMAIL] Confirmation envoyée à {to_email}")
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            server.ehlo()
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(SMTP_USER, to_email, msg.as_string())
+        print(f"[EMAIL] Confirmation envoyée à {to_email}")
+    except Exception as e:
+        print(f"[EMAIL] Erreur envoi confirmation ({e}).")
+        print("\n" + "="*50)
+        print(f"MOCK EMAIL (destiné à {to_email}):")
+        print(f"Sujet: {sujet}")
+        print(f"Lien Modification: {lien_modifier}")
+        print(f"Lien Annulation: {lien_annuler}")
+        print("="*50 + "\n")
+        raise e
 
 
 def _build_html_modification_email(
@@ -411,13 +420,22 @@ def send_modification_email(
     msg.attach(MIMEText(corps_texte, "plain", "utf-8"))
     msg.attach(MIMEText(corps_html, "html", "utf-8"))
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-        server.ehlo()
-        server.starttls()
-        server.login(SMTP_USER, SMTP_PASSWORD)
-        server.sendmail(SMTP_USER, to_email, msg.as_string())
-
-    print(f"[EMAIL] Modification envoyée à {to_email}")
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            server.ehlo()
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(SMTP_USER, to_email, msg.as_string())
+        print(f"[EMAIL] Modification envoyée à {to_email}")
+    except Exception as e:
+        print(f"[EMAIL] Erreur envoi modification ({e}).")
+        print("\n" + "="*50)
+        print(f"MOCK EMAIL (destiné à {to_email}):")
+        print(f"Sujet: {sujet}")
+        print(f"Lien Modification: {lien_modifier}")
+        print(f"Lien Annulation: {lien_annuler}")
+        print("="*50 + "\n")
+        raise e
 
 
 def _build_html_cancellation_email(
@@ -570,10 +588,17 @@ def send_cancellation_email(
     msg.attach(MIMEText(corps_texte, "plain", "utf-8"))
     msg.attach(MIMEText(corps_html, "html", "utf-8"))
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-        server.ehlo()
-        server.starttls()
-        server.login(SMTP_USER, SMTP_PASSWORD)
-        server.sendmail(SMTP_USER, to_email, msg.as_string())
-
-    print(f"[EMAIL] Annulation envoyée à {to_email}")
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            server.ehlo()
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(SMTP_USER, to_email, msg.as_string())
+        print(f"[EMAIL] Annulation envoyée à {to_email}")
+    except Exception as e:
+        print(f"[EMAIL] Erreur envoi annulation ({e}).")
+        print("\n" + "="*50)
+        print(f"MOCK EMAIL (destiné à {to_email}):")
+        print(f"Sujet: {sujet}")
+        print("="*50 + "\n")
+        raise e

@@ -1,5 +1,5 @@
 # app/routers/appointments.py
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, date as date_type
 import calendar
@@ -139,7 +139,8 @@ def get_calendar_status(
 )
 def create_appointment(
     payload: AppointmentCreate,
-    db: Session = Depends(get_db)
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
 ):
     # 1. Vérifier que le créneau existe et appartient à ce médecin
     creneau = db.query(Creneau).filter(
@@ -183,6 +184,26 @@ def create_appointment(
     telephone = payload.telephone
     email_contact = payload.email_contact
 
+    # ── Vérification de conflit inter-cabinets ──────────────────────────────
+    if telephone:
+        from app.routers.conflicts import check_conflict
+        from datetime import date as date_type
+        conflit = check_conflict(
+            telephone=telephone,
+            date=creneau.date,
+            heure=str(creneau.heure_debut)[:5],
+            db=db,
+        )
+        if conflit["conflit"]:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"Conflit détecté : vous avez déjà un rendez-vous au même créneau "
+                    f"au {conflit['cabinet_nom']} à {conflit['heure']}."
+                ),
+            )
+    # ───────────────────────────────────────────────────────────────────────
+
     if payload.patient_id:
         patient = db.query(Patient).filter(Patient.id == payload.patient_id).first()
         if not patient:
@@ -209,6 +230,7 @@ def create_appointment(
     rdv_datetime = datetime.combine(creneau.date, creneau.heure_debut)
     token_expires = rdv_datetime - timedelta(hours=24)
 
+    import secrets
     rdv = RendezVous(
         id=str(uuid.uuid4()),
         creneau_id=payload.creneau_id,
@@ -221,6 +243,8 @@ def create_appointment(
         motif=payload.motif,
         source=payload.source or "web",
         statut="EN_ATTENTE",
+        cancel_token=secrets.token_urlsafe(16),
+        token_modification=secrets.token_urlsafe(16),
         token_expires_at=token_expires,
     )
     db.add(rdv)
@@ -229,6 +253,26 @@ def create_appointment(
     creneau.statut_affichage = "COMPLET"
     db.commit()
     db.refresh(rdv)
+
+    # ── Push vers l'app interne du cabinet (non bloquant) ───────────────────
+    from app.services.sync_service import push_to_internal_app
+    from app.models import User as UserModel
+    medecin = db.query(UserModel).filter(UserModel.id == payload.ophtalmologue_id).first()
+    if medecin and medecin.cabinet_id:
+        rdv_data = {
+            "rdv_id": rdv.id,
+            "nom_patient": rdv.nom_patient,
+            "prenom_patient": rdv.prenom_patient,
+            "telephone": rdv.telephone,
+            "email_contact": rdv.email_contact,
+            "motif": rdv.motif,
+            "statut": rdv.statut,
+            "date": str(creneau.date),
+            "heure_debut": str(creneau.heure_debut)[:5],
+            "source": rdv.source,
+        }
+        background_tasks.add_task(push_to_internal_app, medecin.cabinet_id, rdv_data, db)
+    # ───────────────────────────────────────────────────────────────────────
 
     # Envoi email de confirmation avec liens modifier/annuler
     try:
